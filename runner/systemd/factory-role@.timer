@@ -1,0 +1,13 @@
+# Copy per role:project and set OnCalendar from that role's role.json "schedule".
+#   cp factory-role@.timer /etc/systemd/system/factory-role@market-scout:alpha.timer
+#   systemctl enable --now factory-role@market-scout:alpha.timer
+[Unit]
+Description=Schedule for factory role %i
+
+[Timer]
+OnCalendar=Mon *-*-* 05:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

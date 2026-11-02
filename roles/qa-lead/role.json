@@ -1,0 +1,14 @@
+{
+  "name": "qa-lead",
+  "runtime": "event",
+  "trigger": "issue labeled spec (phase 1); pull_request ready_for_review|synchronize (phase 2)",
+  "scope": "project",
+  "vendor": "openai",
+  "model": "gpt-6-astra",
+  "budgetUsd": 10,
+  "allowedTools": "codex workspace-write sandbox; network for preview only",
+  "secrets": ["OPENAI_API_KEY", "SCENARIOS_READ_TOKEN"],
+  "repoAccess": "branch-write (tests/acceptance only, phase 1)",
+  "output": { "type": "file", "path": "qa-verdict.json" },
+  "scorecard": ["escaped_defects_per_100", "false_block_rate"]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "market-scout",
+  "runtime": "scheduled",
+  "schedule": "Mon *-*-* 05:00:00",
+  "scope": "project",
+  "model": "claude-opus-5-5",
+  "budgetUsd": 15,
+  "maxTurns": 150,
+  "allowedTools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "mcp__exa__*", "mcp__dataforseo__*", "mcp__github__list_issues", "mcp__github__get_issue"],
+  "mcp": ["exa", "dataforseo", "github-readonly"],
+  "secrets": ["EXA_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "GITHUB_TOKEN_READONLY"],
+  "repoAccess": "read",
+  "output": { "type": "issue", "repo": "project", "labels": ["opportunity"] },
+  "scorecard": ["opportunity_to_bet_rate", "broken_link_rate", "confirmed_by_data"]
+}

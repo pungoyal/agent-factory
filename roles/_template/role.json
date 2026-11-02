@@ -1,0 +1,15 @@
+{
+  "$comment": "Machine-readable half of a role. The runner enforces everything here; ROLE.md explains it.",
+  "name": "template",
+  "runtime": "scheduled",
+  "schedule": "Mon *-*-* 06:00:00",
+  "model": "claude-opus-5-5",
+  "budgetUsd": 5,
+  "maxTurns": 60,
+  "allowedTools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
+  "mcp": [],
+  "secrets": [],
+  "repoAccess": "read",
+  "output": { "type": "issue", "repo": "project", "labels": ["factory:template"] },
+  "scorecard": ["metric_name"]
+}

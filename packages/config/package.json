@@ -1,0 +1,20 @@
+{
+  "name": "@pungoyal/factory-config",
+  "version": "0.1.0",
+  "description": "Shared lint, type and quality rules for every factory repo. Fix a rule once, every repo upgrades.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./eslint": "./eslint.config.js",
+    "./tsconfig": "./tsconfig.base.json",
+    "./knip": "./knip.json",
+    "./jscpd": "./jscpd.json",
+    "./depcruise": "./dependency-cruiser.cjs"
+  },
+  "files": ["*.js", "*.cjs", "*.json"],
+  "peerDependencies": {
+    "eslint": ">=9",
+    "typescript": ">=5.6",
+    "typescript-eslint": ">=8"
+  }
+}

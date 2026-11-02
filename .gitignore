@@ -1,0 +1,4 @@
+node_modules/
+runner/factory.config.json
+*.env
+.claude/evidence/

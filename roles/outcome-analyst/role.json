@@ -1,0 +1,15 @@
+{
+  "name": "outcome-analyst",
+  "runtime": "scheduled",
+  "schedule": "*-*-* 06:00:00",
+  "scope": "project",
+  "model": "claude-sonnet-5-5",
+  "budgetUsd": 4,
+  "maxTurns": 80,
+  "allowedTools": ["Read", "mcp__posthog__*", "mcp__github__list_issues", "mcp__github__get_issue", "mcp__github__add_issue_comment"],
+  "mcp": ["posthog-readonly", "github-issues"],
+  "secrets": ["POSTHOG_PERSONAL_API_KEY", "GITHUB_TOKEN_ISSUES"],
+  "repoAccess": "none",
+  "output": { "type": "issue-update", "labels": ["bet-scorecard"] },
+  "scorecard": ["reversed_verdicts", "unreported_kills"]
+}

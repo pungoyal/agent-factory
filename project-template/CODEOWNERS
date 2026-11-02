@@ -1,0 +1,12 @@
+# Stop-trust paths need the Chairman. Pair with branch protection "Require review from Code Owners".
+/.github/            @pungoyal
+/.factory/           @pungoyal
+/.claude/            @pungoyal
+/CODEOWNERS          @pungoyal
+/AGENTS.md           @pungoyal
+/PROJECT.md          @pungoyal
+/WORKFLOW.md         @pungoyal
+/infra/              @pungoyal
+**/migrations/       @pungoyal
+**/auth/             @pungoyal
+**/billing/          @pungoyal

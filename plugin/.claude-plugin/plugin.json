@@ -1,0 +1,6 @@
+{
+  "name": "factory",
+  "displayName": "Agent Factory",
+  "description": "Makes every session finish with proof: deterministic checks, simplify, review, verify, design review. Ships the builder and design-reviewer personas.",
+  "author": { "name": "Puneet Goyal" }
+}

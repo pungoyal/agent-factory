@@ -1,0 +1,21 @@
+{
+  "$comment": "Merge into the repo's root package.json. The done-gate and QA call these names.",
+  "scripts": {
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "knip": "knip --config node_modules/@pungoyal/factory-config/knip.json",
+    "dup:changed": "git diff --name-only --diff-filter=AM HEAD | grep -E '\\.(ts|tsx)$' | xargs -r jscpd --config node_modules/@pungoyal/factory-config/jscpd.json",
+    "depcruise": "depcruise apps packages --config node_modules/@pungoyal/factory-config/dependency-cruiser.cjs",
+    "test:affected": "turbo run test --filter='...[HEAD]'",
+    "test:mutation": "stryker run --incremental --mutate $(git diff --name-only origin/main...HEAD -- '*.ts' | grep -v test | paste -sd, -)",
+    "qa:serve": "pnpm build && pnpm start"
+  },
+  "devDependencies": {
+    "@pungoyal/factory-config": "github:pungoyal/agent-factory#path:packages/config",
+    "dependency-cruiser": "^16",
+    "jscpd": "^4",
+    "knip": "^5",
+    "@stryker-mutator/core": "^9",
+    "@stryker-mutator/vitest-runner": "^9"
+  }
+}

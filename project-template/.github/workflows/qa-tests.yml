@@ -1,0 +1,55 @@
+# QA Lead, phase 1: write acceptance tests from the spec BEFORE any code exists.
+# Different vendor from the builders (OpenAI Codex), on purpose.
+name: qa-acceptance-tests
+on:
+  issues:
+    types: [labeled]
+
+concurrency: qa-tests-${{ github.event.issue.number }}
+
+jobs:
+  write-tests:
+    if: github.event.label.name == 'spec'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, issues: write }
+    steps:
+      # A GitHub App token so the PR it opens triggers workflows (GITHUB_TOKEN-created PRs don't).
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.FACTORY_QA_APP_ID }}
+          private-key: ${{ secrets.FACTORY_QA_APP_KEY }}
+      - uses: actions/checkout@v4
+        with: { token: ${{ steps.app.outputs.token }} }
+      - uses: actions/checkout@v4
+        with: { repository: pungoyal/agent-factory, path: .factory-kit, sparse-checkout: roles/qa-lead }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: npm i -g @openai/codex
+      - name: Write failing acceptance tests
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ISSUE: ${{ github.event.issue.number }}
+          SPEC: ${{ github.event.issue.body }}
+        run: |
+          git switch -c "task/$ISSUE"
+          printf '%s\n\n# Task #%s\n%s\n\nDo PHASE 1 only. Write tests in tests/acceptance/%s/. They must fail now. Do not touch any other path.\n' \
+            "$(cat .factory-kit/roles/qa-lead/ROLE.md)" "$ISSUE" "$SPEC" "$ISSUE" > /tmp/qa-prompt.md
+          codex exec --sandbox workspace-write --approve-for-me --model gpt-6-astra - < /tmp/qa-prompt.md
+          git diff --name-only | grep -v "^tests/acceptance/$ISSUE/" && { echo "QA touched files outside its folder"; exit 1; } || true
+      - name: Commit, open draft PR, hand to the dispatcher
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          git config user.name factory-qa
+          git config user.email factory-qa@users.noreply.github.com
+          git add "tests/acceptance/$ISSUE"
+          git commit -m "test(acceptance): #$ISSUE $TITLE"
+          git push origin "task/$ISSUE"
+          gh pr create --draft --head "task/$ISSUE" --title "$TITLE" --body "Closes #$ISSUE. Acceptance tests by QA; implementation pending."
+          gh issue edit "$ISSUE" --add-label ready

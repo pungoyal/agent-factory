@@ -1,0 +1,13 @@
+{
+  "$comment": "Every MCP server a role may use. A role gets only the ones named in its role.json. ${VAR} is filled from that role's own secrets file. Check each vendor's docs for current endpoints before enabling.",
+  "github-readonly": { "type": "http", "url": "https://api.githubcopilot.com/mcp/readonly", "headers": { "Authorization": "Bearer ${GITHUB_TOKEN_READONLY}" } },
+  "github-issues": { "type": "http", "url": "https://api.githubcopilot.com/mcp/x/issues", "headers": { "Authorization": "Bearer ${GITHUB_TOKEN_ISSUES}" } },
+  "github-factory": { "type": "http", "url": "https://api.githubcopilot.com/mcp/", "headers": { "Authorization": "Bearer ${GITHUB_TOKEN_FACTORY}" } },
+  "sentry": { "type": "http", "url": "https://mcp.sentry.dev/mcp", "headers": { "Authorization": "Bearer ${SENTRY_TOKEN}" } },
+  "posthog-readonly": { "type": "http", "url": "https://mcp.posthog.com/mcp", "headers": { "Authorization": "Bearer ${POSTHOG_PERSONAL_API_KEY}" } },
+  "exa": { "type": "http", "url": "https://mcp.exa.ai/mcp", "headers": { "x-api-key": "${EXA_API_KEY}" } },
+  "dataforseo": { "command": "npx", "args": ["-y", "dataforseo-mcp-server"], "env": { "DATAFORSEO_USERNAME": "${DATAFORSEO_LOGIN}", "DATAFORSEO_PASSWORD": "${DATAFORSEO_PASSWORD}" } },
+  "grafana-readonly": { "command": "mcp-grafana", "args": ["--disable-write"], "env": { "GRAFANA_URL": "${GRAFANA_URL}", "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SERVICE_ACCOUNT_TOKEN}" } },
+  "figma": { "type": "http", "url": "http://127.0.0.1:3845/mcp" },
+  "playwright": { "command": "npx", "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated"] }
+}

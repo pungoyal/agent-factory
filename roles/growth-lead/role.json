@@ -1,0 +1,15 @@
+{
+  "name": "growth-lead",
+  "runtime": "scheduled",
+  "schedule": "Tue *-*-* 06:00:00",
+  "scope": "project",
+  "model": "claude-opus-5-5",
+  "budgetUsd": 10,
+  "maxTurns": 120,
+  "allowedTools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "mcp__posthog__*", "mcp__dataforseo__*", "mcp__github__create_issue", "mcp__github__list_issues"],
+  "mcp": ["posthog-readonly", "dataforseo", "github-issues"],
+  "secrets": ["POSTHOG_PERSONAL_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD", "GITHUB_TOKEN_ISSUES"],
+  "repoAccess": "read",
+  "output": { "type": "issues", "labels": ["experiment"] },
+  "scorecard": ["experiments_concluded", "decision_rate", "north_star_lift", "guardrail_violations"]
+}

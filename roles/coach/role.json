@@ -1,0 +1,15 @@
+{
+  "name": "coach",
+  "runtime": "scheduled",
+  "schedule": "Sun *-*-* 20:00:00",
+  "scope": "portfolio",
+  "model": "claude-opus-5-5",
+  "budgetUsd": 20,
+  "maxTurns": 200,
+  "allowedTools": ["Read", "Grep", "Glob", "Edit(roles/**)", "Edit(plugin/**)", "Edit(packages/config/**)", "Bash(git checkout -b *)", "Bash(git add *)", "Bash(git commit *)", "Bash(git push origin coach/*)", "mcp__github__create_issue", "mcp__github__create_pull_request"],
+  "mcp": ["github-factory"],
+  "secrets": ["GITHUB_TOKEN_FACTORY"],
+  "repoAccess": "factory-repo branch-write",
+  "output": { "type": "issue+pr", "labels": ["coach-review"] },
+  "scorecard": ["changes_that_improved_metric", "repeat_failures"]
+}

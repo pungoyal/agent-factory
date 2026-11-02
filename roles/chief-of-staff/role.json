@@ -1,0 +1,15 @@
+{
+  "name": "chief-of-staff",
+  "runtime": "scheduled",
+  "schedule": "*-*-* 07:30:00",
+  "scope": "portfolio",
+  "model": "claude-sonnet-5-5",
+  "budgetUsd": 3,
+  "maxTurns": 60,
+  "allowedTools": ["Read", "Grep", "Glob", "mcp__github__list_issues", "mcp__github__search_issues", "mcp__github__get_issue", "mcp__sentry__*"],
+  "mcp": ["github-readonly", "sentry"],
+  "secrets": ["GITHUB_TOKEN_READONLY", "SENTRY_TOKEN"],
+  "repoAccess": "none",
+  "output": { "type": "issue", "repo": "ops", "labels": ["digest"], "notify": true },
+  "scorecard": ["didnt_need_me", "missed_needs_you"]
+}

@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "pnpm -s typecheck",
+    "pnpm -s lint --max-warnings 0",
+    "pnpm -s knip",
+    "pnpm -s dup:changed",
+    "pnpm -s depcruise",
+    "pnpm -s test:affected"
+  ],
+  "uiGlobs": ["apps/web/", ".tsx", ".css"],
+  "maxBlocks": 6
+}

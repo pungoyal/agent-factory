@@ -1,0 +1,21 @@
+{
+  "name": "@pungoyal/factory-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs scheduled roles, dispatches builders, computes scorecards. Lives on the control-plane box.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "role": "node src/run-role.ts",
+    "dispatch": "node src/dispatch.ts",
+    "scorecard": "node src/scorecard.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

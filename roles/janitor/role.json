@@ -1,0 +1,16 @@
+{
+  "name": "janitor",
+  "runtime": "scheduled",
+  "schedule": "*-*-* 02:00:00",
+  "alsoOn": "sentry webhook -> runner /fire/janitor",
+  "scope": "project",
+  "model": "claude-sonnet-5-5",
+  "budgetUsd": 6,
+  "maxTurns": 120,
+  "allowedTools": ["Read", "Grep", "Glob", "Bash(pnpm -s knip*)", "Bash(pnpm -s dup*)", "mcp__sentry__*", "mcp__grafana__*", "mcp__github__create_issue", "mcp__github__list_issues"],
+  "mcp": ["sentry", "grafana-readonly", "github-issues"],
+  "secrets": ["SENTRY_TOKEN", "GRAFANA_SERVICE_ACCOUNT_TOKEN", "GITHUB_TOKEN_ISSUES"],
+  "repoAccess": "read",
+  "output": { "type": "issues", "labels": ["spec", "janitor"] },
+  "scorecard": ["error_to_fix_hours", "rules_added", "cleanup_reverts"]
+}

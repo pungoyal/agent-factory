@@ -1,0 +1,126 @@
+# QA Lead, phase 2 + merge verdict. Runs on every builder PR update.
+name: qa-review
+on:
+  pull_request:
+    types: [ready_for_review, synchronize]
+
+concurrency:
+  group: qa-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -s typecheck && pnpm -s lint --max-warnings 0 && pnpm -s knip && pnpm -s depcruise
+      - run: pnpm -s test:affected
+      - run: pnpm -s test:mutation
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: ${{ github.token }} }
+      - uses: returntocorp/semgrep-action@v1
+        with: { config: p/typescript }
+
+  qa:
+    needs: gates
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: write }
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: qa }
+        ports: ["5432:5432"]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # Hidden scenarios live in a private repo the builders cannot read.
+      - uses: actions/checkout@v4
+        with:
+          repository: pungoyal/factory-scenarios
+          token: ${{ secrets.SCENARIOS_READ_TOKEN }}
+          path: .scenarios
+          sparse-checkout: ${{ github.event.repository.name }}
+      - uses: actions/checkout@v4
+        with: { repository: pungoyal/agent-factory, path: .factory-kit, sparse-checkout: roles/qa-lead }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile && npx playwright install --with-deps chromium
+      - run: npm i -g @openai/codex
+      - name: Start the app
+        env: { DATABASE_URL: "postgres://postgres:qa@localhost:5432/postgres" }
+        run: |
+          pnpm -s db:migrate || true
+          (pnpm -s qa:serve > /tmp/app.log 2>&1 &) && npx wait-on -t 180000 http://localhost:3000
+      - name: QA review (PHASE 2)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          {
+            cat .factory-kit/roles/qa-lead/ROLE.md
+            echo; echo "# PR #$PR"; gh pr view "$PR" --json title,body,comments -q '.title + "\n\n" + .body + "\n\n" + ([.comments[].body] | join("\n---\n"))'
+            echo; echo "Do PHASE 2. The app runs at http://localhost:3000. Hidden scenarios are in .scenarios/. Diff base: $BASE."
+            echo "Write qa-verdict.json in the repo root. Do not modify any other file."
+          } > /tmp/qa-prompt.md
+          # The runner is ephemeral and holds no deploy credentials, so it is the sandbox; QA needs network for the browser.
+          codex exec --dangerously-bypass-approvals-and-sandbox --model gpt-6-astra - < /tmp/qa-prompt.md
+          test -f qa-verdict.json
+          git status --porcelain | grep -v 'qa-verdict.json' | grep -v '^?? test-results' && { echo "QA modified repo files"; exit 1; } || true
+      - uses: actions/upload-artifact@v4
+        with: { name: qa-verdict, path: qa-verdict.json }
+
+  verdict:
+    needs: [gates, qa]
+    if: always() && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v4
+        with: { name: qa-verdict }
+        continue-on-error: true
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: v
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GATES_GREEN: ${{ needs.gates.result == 'success' }}
+          RISK_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/verdict.ts
+      - name: Act on verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          VERDICT: ${{ steps.v.outputs.verdict }}
+          SHADOW: ${{ vars.FACTORY_SHADOW_MODE }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          ISSUE="${HEAD_REF#task/}"
+          gh issue edit "$ISSUE" --remove-label in-review || true
+          gh pr edit "$PR" --add-label "verdict:$VERDICT"
+          if [ -f qa-verdict.json ]; then gh pr comment "$PR" --body "$(jq -r '"### QA: \(.verdict)\n" + ([.findings[] | "- **\(.severity)** \(.title)\n  repro: \(.repro)"] | join("\n"))' qa-verdict.json)"; fi
+          case "$VERDICT" in
+            AUTO_MERGE)
+              if [ "$SHADOW" = "true" ]; then gh pr comment "$PR" --body "Shadow mode: would auto-merge."; exit 0; fi
+              gh pr edit "$PR" --add-label auto-merged
+              gh pr merge "$PR" --auto --squash ;;
+            FIX)  # back to the queue; the next builder attempt reads QA's findings on the PR
+              gh pr edit "$PR" --add-label qa-blocked
+              gh issue edit "$ISSUE" --add-label ready ;;
+            NEEDS_HUMAN)
+              gh pr edit "$PR" --add-label needs-human
+              gh issue edit "$ISSUE" --add-label needs-human ;;
+          esac

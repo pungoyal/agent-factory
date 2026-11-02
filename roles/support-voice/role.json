@@ -1,0 +1,15 @@
+{
+  "name": "support-voice",
+  "runtime": "event",
+  "trigger": "inbox webhook -> runner /fire/support-voice",
+  "scope": "project",
+  "model": "claude-sonnet-5-5",
+  "budgetUsd": 1,
+  "maxTurns": 30,
+  "allowedTools": ["Read", "mcp__support__*", "mcp__github__create_issue"],
+  "mcp": ["support", "github-issues"],
+  "secrets": ["SUPPORT_API_KEY", "GITHUB_TOKEN_ISSUES"],
+  "repoAccess": "read",
+  "output": { "type": "reply+issues", "labels": ["from-support"] },
+  "scorecard": ["resolution_rate", "reopen_rate", "themes_to_bets"]
+}

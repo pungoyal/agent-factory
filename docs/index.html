@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Factory Blueprint</title>
+<meta name="description" content="Action plan for turning a solo, builder-only agent setup into a fully staffed agent factory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="blueprint.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav class="topnav"><a href="./" aria-current="page">Blueprint</a><a href="build.html">Build guide</a><a href="https://github.com/pungoyal/agent-factory">Repo</a></nav>
+<div class="wrap">
+
+<header class="col">
+  <span class="eyebrow">Action plan · solo operator · Nov 2026</span>
+  <h1 style="margin-top:14px">Agent Factory Blueprint</h1>
+  <p class="lede">Today agents build and you are everything else. Flip it. <b>Staff each project with a full agent team, encode your follow-up prompts as automatic gates, and keep for yourself the three things machines can't do well:</b> picking bets, owning the tests agents can't see, and approving what can't be undone.</p>
+</header>
+
+<!-- ROLE -->
+<section>
+  <div class="col">
+    <span class="eyebrow">Your role</span>
+    <h2>Chairman, not foreman</h2>
+  </div>
+  <div class="job">
+    <div class="do">
+      <h3>You do</h3>
+      <ul>
+        <li>Write one thesis per project: who it serves, what winning means</li>
+        <li>Approve or kill bets weekly (max 3 live per project)</li>
+        <li>Own hidden scenarios: the 10–20 journeys that must never break</li>
+        <li>Approve hard-stop changes: migrations, money, auth, brand spend</li>
+        <li>Audit 10 shipped changes a week; turn every miss into a rule</li>
+        <li>Tune the factory: roles, gates, budgets</li>
+      </ul>
+    </div>
+    <div class="stop">
+      <h3>You stop</h3>
+      <ul>
+        <li>Typing "verify / simplify / DRY / consistent / fix design"</li>
+        <li>Steering sessions turn by turn</li>
+        <li>Doing market research and competitor checks</li>
+        <li>Deciding feature order and writing specs</li>
+        <li>Reading logs to find bugs</li>
+        <li>Watching terminals for "done"</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cadence">
+    <span><b>Daily</b> 2 × 20 min inbox windows</span>
+    <span><b>Weekly</b> 90 min bet review + audit</span>
+    <span><b>Monthly</b> factory retro: costs, misses, roles</span>
+  </div>
+</section>
+
+<!-- KILL PROMPTS -->
+<section>
+  <div class="col">
+    <span class="eyebrow">Change 1 · this week</span>
+    <h2>Turn your repeated prompts into gates</h2>
+    <p class="sub">Claude Code now ships most of these as commands. What's missing is making them mandatory. A Stop hook refuses to let an agent finish until every check passes and an evidence file exists for the current diff.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>You type today</th><th>Replace with</th><th>Kind</th></tr></thead>
+    <tbody>
+      <tr><td class="q">"verify it actually works"</td><td><code>/verify</code> + a per-repo run skill from <code>/run-skill-generator</code> (DB + env included); Playwright or Chrome DevTools MCP for UI</td><td><span class="pill acc">Stop gate</span></td></tr>
+      <tr><td class="q">"simplify" / "DRY this up"</td><td><code>/simplify</code> (reuse, simplification, abstraction); <code>jscpd</code> on changed files; <code>knip</code> for dead code</td><td><span class="pill acc">Stop gate</span></td></tr>
+      <tr><td class="q">"be consistent with the codebase"</td><td>Lint rules with fix-it messages; <code>dependency-cruiser</code> for layering; one shared config package across all repos</td><td><span class="pill ok">Deterministic</span></td></tr>
+      <tr><td class="q">"fix the design"</td><td>Design-review subagent: screenshots at 3 widths, axe, console errors; design-token lint; <code>frontend-design</code> plugin</td><td><span class="pill acc">Stop gate</span></td></tr>
+      <tr><td class="q">"check for bugs"</td><td><code>/code-review --fix</code> locally; second-vendor review in CI</td><td><span class="pill acc">Stop + CI</span></td></tr>
+      <tr><td class="q">"is this secure?"</td><td><code>/security-review</code>; Semgrep or CodeQL + gitleaks in CI</td><td><span class="pill ok">Deterministic</span></td></tr>
+      <tr><td class="q">"keep going until it's done"</td><td><code>/goal &lt;condition&gt;</code> for the session; evidence file as the definition of done</td><td><span class="pill acc">Session</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="codes">
+    <figure>
+      <figcaption>~/.claude/settings.json (server-wide, every repo inherits)</figcaption>
+<pre>{
+  <span class="st">"hooks"</span>: {
+    <span class="st">"PostToolUse"</span>: [{
+      <span class="st">"matcher"</span>: <span class="st">"Edit|Write"</span>,
+      <span class="st">"hooks"</span>: [{ <span class="st">"type"</span>: <span class="st">"command"</span>,
+        <span class="st">"command"</span>: <span class="st">"npx tsx ~/.claude/hooks/fmt.ts"</span> }]
+    }],
+    <span class="st">"Stop"</span>: [{
+      <span class="st">"hooks"</span>: [{ <span class="st">"type"</span>: <span class="st">"command"</span>,
+        <span class="st">"command"</span>: <span class="st">"npx tsx ~/.claude/hooks/done-gate.ts"</span> }]
+    }]
+  }
+}</pre>
+    </figure>
+    <figure>
+      <figcaption>~/.claude/hooks/done-gate.ts</figcaption>
+<pre><span class="kw">import</span> { execSync } <span class="kw">from</span> <span class="st">"node:child_process"</span>;
+<span class="kw">import</span> { existsSync } <span class="kw">from</span> <span class="st">"node:fs"</span>;
+
+<span class="kw">const</span> sh = (c: string) =&gt; execSync(c, { encoding: <span class="st">"utf8"</span> });
+<span class="kw">const</span> block = (reason: string) =&gt; {
+  console.log(JSON.stringify({ decision: <span class="st">"block"</span>, reason: reason.slice(-9000) }));
+  process.exit(0);
+};
+
+<span class="kw">if</span> (!sh(<span class="st">"git diff --name-only HEAD"</span>).trim()) process.exit(0);
+
+<span class="kw">for</span> (<span class="kw">const</span> c <span class="kw">of</span> [<span class="st">"pnpm typecheck"</span>, <span class="st">"pnpm lint --max-warnings 0"</span>,
+  <span class="st">"pnpm knip"</span>, <span class="st">"pnpm jscpd:changed"</span>, <span class="st">"pnpm test:affected"</span>]) {
+  <span class="kw">try</span> { sh(c); } <span class="kw">catch</span> (e: any) { block(<span class="st">`${c} failed:\n${e.stdout}`</span>); }
+}
+
+<span class="kw">const</span> sha = sh(<span class="st">"git diff HEAD | git hash-object --stdin"</span>).trim();
+<span class="kw">if</span> (!existsSync(<span class="st">`.claude/evidence/${sha}.md`</span>))
+  block(<span class="st">"Run /simplify, /code-review --fix, /verify (+ design review if UI). "</span> +
+        <span class="st">`Write proof to .claude/evidence/${sha}.md`</span>);</pre>
+    </figure>
+  </div>
+  <p class="note">Gotchas: exit code 1 does not block (print the JSON block shown). A mistyped hook path silently disables the gate. Claude Code overrides after 8 consecutive blocks unless <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code> is raised. Hook output caps at 10,000 characters, so trim logs. Starting points to fork rather than write: Every's compound-engineering plugin (<code>/lfg</code> runs plan → build → simplify → review), obra's Superpowers verification skill, OneRedOak's design-review agent.</p>
+</section>
+
+<!-- GAPS IN CURRENT SETUP -->
+<section class="col">
+  <span class="eyebrow">Change 2 · this week</span>
+  <h2>Close the holes in today's setup</h2>
+  <ul class="tight">
+    <li><strong>Auto mode + push to main means any agent can deploy anything.</strong> Agents push branches only. A merge queue plus a code-based verdict merges to main. Branch protection everywhere.</li>
+    <li><strong>No production credential reachable by any agent.</strong> Prod, Pulumi and cloud keys live only in CI via OIDC. Agents get a scoped GitHub App token. The worst 2026 incidents were agents finding stray tokens, not bad diffs.</li>
+    <li><strong>Grafana MCP stays read-only;</strong> the local DB copy gets PII scrubbed at snapshot time.</li>
+    <li><strong>Upgrade the Docker DB copy to per-task clones.</strong> Postgres 18 template clones on XFS reflink copy a 6 GB database in about 0.2 s, so every agent gets its own.</li>
+    <li><strong>Untrusted text is hostile.</strong> Issues, PR comments, support tickets and alert payloads have exfiltrated agent tokens. Strip HTML comments, and never give write tokens to agents reading public input.</li>
+    <li><strong>Time one inner loop on ARM vs x86.</strong> ARM single-thread trails x86 by 1.7–3x on most runners. If x86 wins by more than 1.5x, keep the OCI box as control plane, DB host and cache, and run builders elsewhere.</li>
+    <li><strong>Remote Control + Max for your own sessions; API keys for the fleet.</strong> Anthropic sizes subscriptions for "ordinary, individual usage". Open the API org and talk to sales now; spend caps sit at $500–1k/mo until Scale tier.</li>
+  </ul>
+</section>
+
+<!-- THE TEAM -->
+<section>
+  <div class="col">
+    <span class="eyebrow">Change 3 · month 1–3</span>
+    <h2>Staff every project with a team</h2>
+    <p class="sub">Each role is a scheduled or event-triggered agent with its own prompt, tools, model and memory. Two rules hold it together: <strong>whoever builds never grades</strong>, and <strong>limits live in code and permissions, not in prompts.</strong> Anthropic's Project Vend showed an AI CEO approving 8× more requests than it refused and being talked out of control.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Role</th><th>Trigger</th><th>Inputs and tools</th><th>Output · hard limit</th></tr></thead>
+    <tbody>
+      <tr class="band"><td colspan="4">Portfolio</td></tr>
+      <tr><td>Chief of Staff</td><td>Daily, weekly</td><td>All queues, scorecards, spend</td><td>Your daily digest, weekly bet pack across projects, "needs you" pushes<span class="lim">Can't approve anything itself</span></td></tr>
+      <tr class="band"><td colspan="4">Decide</td></tr>
+      <tr><td>Market Scout</td><td>Weekly + on signal</td><td>Deep research (Claude, Exa, Parallel), Ahrefs/Semrush MCP or DataForSEO, competitor changelogs, reviews</td><td>Opportunity briefs with sources and confidence<span class="lim">Every link machine-checked: research agents still invent 5–9% of citations</span></td></tr>
+      <tr><td>Product Strategist</td><td>Weekly</td><td>Thesis, Scout briefs, PostHog/Amplitude MCP, support themes</td><td>Ranked bets with success metric and kill criteria<span class="lim">Max 3 live bets; can't validate with synthetic users</span></td></tr>
+      <tr><td>Designer</td><td>Per UI bet</td><td>Claude Design or Stitch for drafts, Figma MCP, design tokens</td><td>Flows and screens for the spec; design-review verdict on PRs<span class="lim">Drafts only; tokens enforced by lint</span></td></tr>
+      <tr><td>Outcome Analyst</td><td>Daily</td><td>PostHog/Amplitude, experiment results</td><td>Bet scorecards: double down, iterate or kill<span class="lim">Can't change a metric after launch</span></td></tr>
+      <tr class="band"><td colspan="4">Build</td></tr>
+      <tr><td>Spec Architect</td><td>Per approved bet</td><td>Repo, PRD, design</td><td>Small issues: intent, acceptance criteria, checks, risk tier</td></tr>
+      <tr><td>Builders</td><td>Queue</td><td>Per-task VM + DB clone, Grafana read-only, Stop gates</td><td>Branch + evidence file<span class="lim">Can't touch tests, gates, CI, prompts or main</span></td></tr>
+      <tr class="band"><td colspan="4">Prove</td></tr>
+      <tr class="hard"><td>QA Lead</td><td>Every PR</td><td>Other vendor's model (GPT-6), PRD, preview env, browser, Stryker, fast-check</td><td>Writes tests and hidden scenarios from the PRD before code; attacks edge cases; BLOCK with repro or PASS with proof<span class="lim">Judged only on escaped defects; builders can't see its scenarios or overrule it</span></td></tr>
+      <tr class="band"><td colspan="4">Run</td></tr>
+      <tr><td>Release Engineer</td><td>On merge</td><td>Merge queue, flags, error/SLO metrics</td><td>Canary, promote or auto-rollback</td></tr>
+      <tr><td>Janitor</td><td>Nightly + on alert</td><td>Sentry, CI, Grafana</td><td>Fix issues, cleanup PRs, new lint rules from repeat mistakes</td></tr>
+      <tr class="band"><td colspan="4">Grow</td></tr>
+      <tr><td>Growth Lead</td><td>Continuous</td><td>PostHog/GrowthBook experiments, Resend/Loops, SEO tools</td><td>Experiments behind flags, lifecycle email, data-backed content<span class="lim">No mass programmatic pages; spend and public posts only within approved budget</span></td></tr>
+      <tr><td>Support &amp; Voice</td><td>On message</td><td>Inbox (Fin at $0.99/resolution, or own agent)</td><td>Replies, tagged themes → Scout and Janitor<span class="lim">Never promises features, refunds or dates</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- GATES + AUTONOMY -->
+<section>
+  <div class="col">
+    <span class="eyebrow">Change 4 · the merge gate</span>
+    <h2>Complete autonomy, three hard stops</h2>
+    <p class="sub">You don't read code, so the gate is your only reviewer. The best AI reviewers catch ~50% of bugs, and half of test-passing agent PRs fail maintainer review. Stack checks so no single one has to be right.</p>
+  </div>
+  <ol class="steps col">
+    <li><strong>Stop gates</strong> in the session: types, lint, knip, jscpd, affected tests, simplify, review, verify.</li>
+    <li><strong>Locked tests</strong> written by QA from the PRD before code. Builders mostly cheat by editing tests; read-only is the proven fix.</li>
+    <li><strong>Mutation check</strong> on changed lines, so tests must catch planted bugs.</li>
+    <li><strong>Hidden scenarios</strong> run by a browser on the PR preview, judged by the other vendor.</li>
+    <li><strong>Security</strong>: SAST, secrets scan, new-dependency policy.</li>
+    <li><strong>Verdict in code</strong>: AUTO_MERGE, FIX or NEEDS_HUMAN. AI findings are inputs, never the gate.</li>
+    <li><strong>Canary with auto-rollback</strong> on error rate or SLO burn.</li>
+  </ol>
+  <div class="tbl" style="margin-top:20px"><table>
+    <thead><tr><th>Lane</th><th>Covers</th><th>Path</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill ok">Auto</span></td><td>Everything reversible: features, fixes, refactors, copy, UI, experiments behind flags</td><td>Gates → auto-merge → canary. You audit a sample.</td></tr>
+      <tr><td><span class="pill stop">Stop 1</span></td><td>Data you can't get back: schema migrations, deletes, backups</td><td>Expand/contract only; destructive step needs your tap</td></tr>
+      <tr><td><span class="pill stop">Stop 2</span></td><td>Trust surface: auth, permissions, secrets, CI, gates, tests, agent prompts, new dependencies</td><td>Needs your tap</td></tr>
+      <tr><td><span class="pill stop">Stop 3</span></td><td>Money and brand: payments, pricing, ad spend, public posts under your name</td><td>Weekly budget and brand approval</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Run the verdict in shadow for a week before trusting it: it logs what it would do, you compare. Go live at ≥90% agreement.</p>
+</section>
+
+<!-- STACK -->
+<section>
+  <div class="col">
+    <span class="eyebrow">Change 5 · the control plane</span>
+    <h2>One queue, one dispatcher, one inbox</h2>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Piece</th><th>Choice</th><th>Instead of</th></tr></thead>
+    <tbody>
+      <tr><td>Queue</td><td>One queue across projects (Linear or GitHub Issues); <code>WORKFLOW.md</code> per repo</td><td>Ad-hoc prompts in sessions</td></tr>
+      <tr><td>Dispatcher</td><td>~2k lines of TypeScript on Restate, Symphony-style; Agent SDK on API keys; per-repo caps</td><td>Many Remote Control sessions</td></tr>
+      <tr><td>Triggers</td><td>Sentry, CI failures, deploys, support themes, cron → same queue, same gates</td><td>You noticing problems</td></tr>
+      <tr><td>Inbox</td><td>Grouped: needs you / ready / working / shipped. Push only for "needs you".</td><td>Watching terminals</td></tr>
+      <tr><td>Shared rules</td><td>One versioned package: eslint, tsconfig, hooks, skills, agent prompts. Fix once, every repo upgrades.</td><td>Per-repo drift</td></tr>
+      <tr><td>Context</td><td>~100-line <code>AGENTS.md</code> as a map; lessons become lint rules, not prose</td><td>Long CLAUDE.md files (+20% cost, no gain)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Faster to start, less control: Claude Code Projects (beta; cloud threads skip repo skills and settings) or Cursor Automations (best triggers; second vendor's harness).</p>
+</section>
+
+<!-- MODELS -->
+<section>
+  <div class="col"><span class="eyebrow">Models</span><h2>Right model per role</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th>Roles</th><th>Billing</th></tr></thead>
+    <tbody>
+      <tr><td>Opus 5.5</td><td>Scout, Strategist, Spec Architect, Growth Lead, risky builds</td><td>Anthropic API</td></tr>
+      <tr><td>Sonnet 5.5</td><td>Routine builds, Analyst, Janitor, Support, Chief of Staff</td><td>Anthropic API</td></tr>
+      <tr><td>GPT-6 Astra / 6.1 Sol</td><td>QA Lead, scenario judge (prompt for 7–10 findings)</td><td>OpenAI API</td></tr>
+      <tr><td>Haiku 5.5</td><td>Triage and routing only</td><td>Anthropic API</td></tr>
+      <tr><td>Opus 5.5</td><td>You</td><td>Max 20x</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Skip Fable for coding: 2.5x Opus's price, lower agentic score. Fast modes cut latency, not throughput; use them only when you're blocked.</p>
+</section>
+
+<!-- PLAN -->
+<section>
+  <div class="col"><span class="eyebrow">Sequence</span><h2>Twelve weeks</h2></div>
+  <div class="phases">
+    <div class="phase">
+      <span class="when">Week 1</span><h3>Gates and safety</h3>
+      <ul>
+        <li>Stop hook + evidence file on the server</li>
+        <li>Lint, knip, jscpd, dep-cruiser in shared config</li>
+        <li>Branch protection; agents push branches only</li>
+        <li>Prod creds out; scoped tokens</li>
+        <li>API org; ARM vs x86 timing</li>
+      </ul>
+      <p class="exit">Exit: you stop typing follow-up prompts</p>
+    </div>
+    <div class="phase">
+      <span class="when">Weeks 2–4</span><h3>Queue and QA</h3>
+      <ul>
+        <li>Queue, dispatcher, per-task VM + DB clone</li>
+        <li>QA Lead on every PR, verdict in shadow</li>
+        <li>Chief of Staff digest + inbox</li>
+        <li>Theses written for all projects</li>
+      </ul>
+      <p class="exit">Exit: 80% of work enters via the queue</p>
+    </div>
+    <div class="phase">
+      <span class="when">Weeks 5–8</span><h3>Product team</h3>
+      <ul>
+        <li>Scout, Strategist, Analyst on 1–2 lead projects</li>
+        <li>PostHog or Amplitude wired in</li>
+        <li>First weekly bet review</li>
+        <li>Canary + auto-rollback live</li>
+      </ul>
+      <p class="exit">Exit: you approve bets, not tasks</p>
+    </div>
+    <div class="phase">
+      <span class="when">Weeks 9–12</span><h3>Grow and scale</h3>
+      <ul>
+        <li>Growth Lead + Support on revenue projects</li>
+        <li>Hidden scenarios + mutation gate</li>
+        <li>Auto lane live at ≥90% shadow agreement</li>
+        <li>Roll out to remaining projects</li>
+      </ul>
+      <p class="exit">Exit: under 45 min/day of your time</p>
+    </div>
+  </div>
+</section>
+
+<!-- EXPECTATIONS -->
+<section>
+  <div class="col">
+    <span class="eyebrow">Expectations</span>
+    <h2>What to expect, and what this costs you</h2>
+  </div>
+  <div class="expect">
+    <div><h3>Slower before faster</h3><p>Expect 3–6 weeks of building the factory before it beats today. The harness is the product now. Commit two focused weeks up front.</p></div>
+    <div><h3>Code stops being the bottleneck</h3><p>Distribution and taste become it. Agents can produce unlimited features; few will matter. The win is better bets and faster kills, not more PRs.</p></div>
+    <div><h3>Fewer projects, deeper</h3><p>Full teams on 1–2 projects with traction beat thin coverage of many. Put the rest on maintenance lanes until they earn a team.</p></div>
+    <div><h3>Real users, not synthetic ones</h3><p>Simulated users exaggerate group differences 2.3–2.5x and lose to a demographic lookup. Every bet needs a real signal: analytics, experiments, support.</p></div>
+    <div><h3>Misses will happen</h3><p>Defects will escape. Success is fast detection, automatic rollback and a new rule per miss, not zero bugs.</p></div>
+    <div><h3>Budget in tokens, not hours</h3><p>A full team per project can run $5–15k/mo in tokens. Track cost per shipped, unreverted change and per winning bet; that's the ROI line.</p></div>
+    <div><h3>Guard your attention</h3><p>Heavy agent operators report compulsive 16-hour days. Fixed windows and a hard stop are part of the system, not a nicety.</p></div>
+    <div><h3>Measure, don't feel</h3><p>In METR's study developers felt 20% faster and measured 19% slower. Trust the scoreboard below.</p></div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section>
+  <div class="col"><span class="eyebrow">Scoreboard</span><h2>Judge it by these</h2></div>
+  <div class="metrics">
+    <div class="m"><div class="v">&lt; 45 min</div><div class="l">Your time per day</div></div>
+    <div class="m"><div class="v">0</div><div class="l">Follow-up quality prompts you type</div></div>
+    <div class="m"><div class="v">2–3x ↑</div><div class="l">Shipped, unreverted changes per day</div></div>
+    <div class="m"><div class="v">≤ today</div><div class="l">Change failure rate</div></div>
+    <div class="m"><div class="v">↓ weekly</div><div class="l">Defects found by your audit</div></div>
+    <div class="m"><div class="v">≥ 1 / wk</div><div class="l">Experiments per lead project</div></div>
+    <div class="m"><div class="v">% hit</div><div class="l">Bets meeting their success metric</div></div>
+    <div class="m"><div class="v">↑ MoM</div><div class="l">Activation and retention</div></div>
+  </div>
+</section>
+
+<!-- DECISIONS -->
+<section class="col">
+  <span class="eyebrow">Your decisions</span>
+  <h2>Answer these before week 2</h2>
+  <div class="dec">
+    <div><span class="i">01</span><div><h3>Which 1–2 projects get the full team?</h3><p>Rank by users, revenue and conviction. <b>Recommendation:</b> the one with real users plus the one you believe in most.</p></div></div>
+    <div><span class="i">02</span><div><h3>What is each project's thesis?</h3><p>One paragraph each. Without it the Strategist optimises for noise.</p></div></div>
+    <div><span class="i">03</span><div><h3>Do any projects touch money, credit or personal data?</h3><p>Those get stricter lanes and their own audit, whatever your autonomy preference.</p></div></div>
+    <div><span class="i">04</span><div><h3>Build the dispatcher or use Claude Code Projects?</h3><p><b>Recommendation:</b> build. About two weeks, and the policy stays yours.</p></div></div>
+    <div><span class="i">05</span><div><h3>One brand or one per project?</h3><p>Growth agents posting from one identity across projects concentrates spam and platform-ban risk.</p></div></div>
+    <div><span class="i">06</span><div><h3>Monthly cap per project for tokens and growth spend?</h3><p>Set it so the Chief of Staff can flag overruns. Kill or fund based on cost per winning bet.</p></div></div>
+  </div>
+</section>
+
+<details>
+  <summary>Sources</summary>
+  <ul>
+    <li><a href="https://code.claude.com/docs/en/hooks">Claude Code hooks</a></li>
+    <li><a href="https://code.claude.com/docs/en/remote-control">Claude Code Remote Control</a></li>
+    <li><a href="https://code.claude.com/docs/en/legal-and-compliance">Claude Code usage terms</a></li>
+    <li><a href="https://platform.claude.com/docs/en/api/rate-limits">Anthropic API tiers</a></li>
+    <li><a href="https://www.greptile.com/content-library/greptile-martian-code-review-benchmark">Martian code review benchmark</a></li>
+    <li><a href="https://the-decoder.com/half-of-ai-written-code-that-passes-industry-test-would-get-rejected-by-real-developers-new-study-finds/">METR: half of passing PRs rejected</a></li>
+    <li><a href="https://greptile.com/blog/model-inversion">Cross-model review gains</a></li>
+    <li><a href="https://www.greaterwrong.com/posts/qJYMbrabcQqCZ7iqm/impossiblebench-measuring-reward-hacking-in-llm-coding-1">ImpossibleBench: test tampering</a></li>
+    <li><a href="https://rewind.com/blog/ai-approve-pull-requests-safely/">Rewind risk-tiered auto-approval</a></li>
+    <li><a href="https://simonw.substack.com/p/how-strongdms-ai-team-build-serious">StrongDM software factory</a></li>
+    <li><a href="https://openai.com/index/harness-engineering/">OpenAI harness engineering</a></li>
+    <li><a href="https://launchdarkly.com/blog/our-ai-software-factory-saved-me-from-an-incident/">LaunchDarkly guarded rollback</a></li>
+    <li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-comment-control-github-prompt-injection-20/">Comment and Control injection</a></li>
+    <li><a href="https://oecd.ai/en/incidents/2026-04-27-6153">Agent deletes prod DB (PocketOS)</a></li>
+    <li><a href="https://boringsql.com/posts/instant-database-clones/">PG18 instant DB clones</a></li>
+    <li><a href="https://runs-on.com/reference/benchmarks-gha-providers/">ARM vs x86 runner benchmark</a></li>
+    <li><a href="https://arxiv.org/abs/2602.11988">Context files study (ICLR 2026)</a></li>
+    <li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR productivity RCT</a></li>
+    <li><a href="https://www.axios.com/2026/04/04/ai-agents-burnout-addiction-claude-code-openclaw">Agent operator burnout</a></li>
+  </ul>
+</details>
+
+</div>
+</body>
+</html>

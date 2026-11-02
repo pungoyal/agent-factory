@@ -1,0 +1,11 @@
+{
+  "name": "agent-factory",
+  "owner": { "name": "Puneet Goyal" },
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugin",
+      "description": "Quality gates, builder and reviewer personas, and evidence rules for agent-built repos."
+    }
+  ]
+}

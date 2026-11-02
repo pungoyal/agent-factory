@@ -1,0 +1,7 @@
+/* Shared site chrome for the GitHub Pages copy. */
+html{color-scheme:light dark}
+body{margin:0}
+.topnav{max-width:1000px;margin:0 auto 28px;display:flex;gap:18px;font:500 .78rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.topnav a{color:var(--muted);text-decoration:none;padding-bottom:4px;border-bottom:2px solid transparent}
+.topnav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.topnav a:hover{color:var(--accent)}

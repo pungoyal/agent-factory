@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "agent-factory": { "source": { "source": "github", "repo": "pungoyal/agent-factory" } }
+  },
+  "enabledPlugins": {
+    "factory@agent-factory": true
+  },
+  "permissions": {
+    "deny": [
+      "Edit(/tests/acceptance/**)",
+      "Edit(/.github/**)",
+      "Edit(/.factory/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/AGENTS.md)",
+      "Edit(/PROJECT.md)",
+      "Edit(/WORKFLOW.md)",
+      "Edit(/CODEOWNERS)",
+      "Edit(/eslint.config.*)",
+      "Read(/.env)",
+      "Read(/.env.*)",
+      "Bash(git push origin main*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  }
+}

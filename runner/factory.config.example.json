@@ -1,0 +1,37 @@
+{
+  "$comment": "Copy to factory.config.json on the control-plane box. Not committed with real values.",
+  "stateDir": "/var/lib/factory",
+  "rolesDir": "/opt/agent-factory/roles",
+  "opsRepo": "pungoyal/agent-factory-ops",
+  "notify": { "type": "ntfy", "url": "https://ntfy.sh/<your-private-topic>" },
+  "builder": {
+    "image": "factory-builder:latest",
+    "maxConcurrent": 8,
+    "budgetUsdPerTask": 25,
+    "maxAttempts": 3,
+    "pnpmStore": "/var/lib/factory/pnpm-store",
+    "pgAdminUrl": "postgres://factory@127.0.0.1:5432/postgres"
+  },
+  "projects": [
+    {
+      "name": "alpha",
+      "repo": "pungoyal/alpha",
+      "localPath": "/srv/factory/repos/alpha",
+      "goldenDb": "alpha_golden",
+      "team": "full",
+      "maxConcurrentBuilders": 4,
+      "monthlyCapUsd": 8000,
+      "roles": ["market-scout", "product-strategist", "designer", "outcome-analyst", "spec-architect", "janitor", "growth-lead", "support-voice"]
+    },
+    {
+      "name": "beta",
+      "repo": "pungoyal/beta",
+      "localPath": "/srv/factory/repos/beta",
+      "goldenDb": "beta_golden",
+      "team": "maintenance",
+      "maxConcurrentBuilders": 1,
+      "monthlyCapUsd": 1000,
+      "roles": ["spec-architect", "janitor"]
+    }
+  ]
+}

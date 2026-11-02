@@ -1,0 +1,15 @@
+{
+  "name": "spec-architect",
+  "runtime": "event",
+  "trigger": "issue labeled approved",
+  "scope": "project",
+  "model": "claude-opus-5-5",
+  "budgetUsd": 10,
+  "maxTurns": 120,
+  "allowedTools": ["Read", "Grep", "Glob", "Bash(git log *)", "mcp__github__create_issue", "mcp__github__add_issue_comment"],
+  "mcp": ["github-issues"],
+  "secrets": ["GITHUB_TOKEN_ISSUES"],
+  "repoAccess": "read",
+  "output": { "type": "issues", "labels": ["spec"] },
+  "scorecard": ["spec_caused_blocks", "builder_abandon_rate", "resplit_tasks"]
+}

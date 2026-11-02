@@ -1,0 +1,13 @@
+# One role run. Instance name is <role>:<project>, e.g. factory-role@market-scout:alpha
+[Unit]
+Description=Factory role %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=factory
+EnvironmentFile=/var/lib/factory/secrets/runner.env
+Environment=FACTORY_CONFIG=/opt/agent-factory/runner/factory.config.json
+ExecStart=/opt/agent-factory/runner/bin/role.sh %i
+TimeoutStartSec=2h
+Nice=5

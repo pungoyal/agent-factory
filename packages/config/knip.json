@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": { "entry": ["scripts/*.ts"] },
+    "apps/*": { "entry": ["src/main.ts", "src/index.ts", "app/**/page.tsx", "app/**/route.ts"] },
+    "packages/*": { "entry": ["src/index.ts"] }
+  },
+  "ignoreExportsUsedInFile": true,
+  "rules": { "files": "error", "dependencies": "error", "exports": "error", "types": "error", "duplicates": "error" }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "designer",
+  "runtime": "event",
+  "trigger": "issue labeled approved + has-ui",
+  "scope": "project",
+  "model": "claude-opus-5-5",
+  "budgetUsd": 8,
+  "maxTurns": 100,
+  "allowedTools": ["Read", "Grep", "Glob", "Write(design/**)", "Bash(npx playwright *)", "mcp__figma__*"],
+  "mcp": ["figma"],
+  "secrets": ["FIGMA_TOKEN"],
+  "repoAccess": "read",
+  "output": { "type": "comment", "labels": ["design-ready"] },
+  "scorecard": ["design_findings_per_pr", "qa_rework_from_design"]
+}

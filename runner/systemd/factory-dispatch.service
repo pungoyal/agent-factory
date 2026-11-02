@@ -1,0 +1,16 @@
+[Unit]
+Description=Factory builder dispatcher
+After=network-online.target docker.service postgresql.service
+Requires=docker.service
+
+[Service]
+User=factory
+EnvironmentFile=/var/lib/factory/secrets/runner.env
+Environment=FACTORY_CONFIG=/opt/agent-factory/runner/factory.config.json
+WorkingDirectory=/opt/agent-factory/runner
+ExecStart=/usr/bin/node src/dispatch.ts
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

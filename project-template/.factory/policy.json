@@ -1,0 +1,20 @@
+{
+  "$comment": "Read by scripts/verdict.ts. Regexes against changed file paths. Editing this file is stop-trust.",
+  "stopData": ["(^|/)migrations/", "(^|/)seeds?/", "backup"],
+  "stopTrust": [
+    "(^|/)(auth|permissions|session|rbac)/",
+    "^\\.github/",
+    "^\\.factory/",
+    "^\\.claude/",
+    "^CODEOWNERS$",
+    "(^|/)(AGENTS|CLAUDE|WORKFLOW|PROJECT)\\.md$",
+    "(^|/)(eslint|vitest|stryker|playwright)\\.config\\.",
+    "^tests/acceptance/",
+    "^infra/",
+    "(^|/)Pulumi\\.",
+    "\\.env"
+  ],
+  "stopMoney": ["(^|/)(billing|payments|pricing|stripe)/"],
+  "maxChangedLines": 800,
+  "allowNewDependencies": false
+}
